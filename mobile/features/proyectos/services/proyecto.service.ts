@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase'
+import { obtenerAsignacionesProyecto } from './asignacion.service'
 
 import type {
   CrearListaInput,
@@ -6,6 +7,7 @@ import type {
   CrearTableroInput,
   CrearTareaInput,
   DetalleProyecto,
+  EditarTareaInput,
   Proyecto,
   TableroDetalle,
 } from '../types'
@@ -63,6 +65,7 @@ export async function obtenerDetalleProyecto(
     tablerosResultado,
     liderResultado,
     puedeEliminarResultado,
+    asignacionesResultado,
   ] = await Promise.all([
     supabase
       .from('proyecto')
@@ -105,6 +108,7 @@ export async function obtenerDetalleProyecto(
     supabase.rpc('puede_eliminar_proyecto', {
       p_proyecto_id: proyectoId,
     }),
+    obtenerAsignacionesProyecto(proyectoId),
   ])
 
   if (proyectoResultado.error) {
@@ -123,6 +127,14 @@ export async function obtenerDetalleProyecto(
     throw puedeEliminarResultado.error
   }
 
+  const asignacionesPorTarea = new Map<string, typeof asignacionesResultado>()
+
+  asignacionesResultado.forEach((asignacion) => {
+    const asignaciones = asignacionesPorTarea.get(asignacion.tarea_id) ?? []
+    asignaciones.push(asignacion)
+    asignacionesPorTarea.set(asignacion.tarea_id, asignaciones)
+  })
+
   const tableros: TableroDetalle[] = (tablerosResultado.data ?? []).map(
     (tablero) => ({
       tablero_id: tablero.tablero_id,
@@ -135,7 +147,10 @@ export async function obtenerDetalleProyecto(
           lista_tablero_id: lista.lista_tablero_id,
           lista_nombre: lista.lista_nombre,
           lista_orden: lista.lista_orden,
-          tareas: lista.tarea,
+          tareas: lista.tarea.map((tarea) => ({
+            ...tarea,
+            asignaciones: asignacionesPorTarea.get(tarea.tarea_id) ?? [],
+          })),
         })),
     })
   )
@@ -202,6 +217,26 @@ export async function crearTarea(
       tarea_estado: tarea.estado,
       tarea_fecha_entrega: tarea.fechaEntrega,
     })
+
+  if (error) {
+    throw error
+  }
+}
+
+export async function actualizarTarea(
+  tarea: EditarTareaInput
+): Promise<void> {
+  const { error } = await supabase
+    .from('tarea')
+    .update({
+      tarea_nombre: tarea.nombre.trim(),
+      tarea_desc: tarea.descripcion,
+      tarea_estado: tarea.estado,
+      tarea_fecha_entrega: tarea.fechaEntrega,
+    })
+    .eq('tarea_id', tarea.tareaId)
+    .select('tarea_id')
+    .single()
 
   if (error) {
     throw error

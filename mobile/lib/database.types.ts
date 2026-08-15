@@ -583,20 +583,26 @@ export type Database = {
       }
       usuario: {
         Row: {
+          usuario_bio: string | null
           usuario_correo: string
           usuario_fecharegistro: string
+          usuario_foto: string | null
           usuario_id: string
           usuario_nombre: string
         }
         Insert: {
+          usuario_bio?: string | null
           usuario_correo: string
           usuario_fecharegistro?: string
+          usuario_foto?: string | null
           usuario_id: string
           usuario_nombre: string
         }
         Update: {
+          usuario_bio?: string | null
           usuario_correo?: string
           usuario_fecharegistro?: string
+          usuario_foto?: string | null
           usuario_id?: string
           usuario_nombre?: string
         }
@@ -607,15 +613,71 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      actualizar_miembro_proyecto: {
+        Args: { p_miembro_id: string; p_permisos: string; p_rol: string }
+        Returns: string
+      }
+      asignar_miembro_tarea: {
+        Args: { p_miembro_id: string; p_tarea_id: string }
+        Returns: string
+      }
       crear_proyecto: {
         Args: { p_descripcion: string; p_fecha_fin: string; p_nombre: string }
         Returns: string
       }
+      desasignar_miembro_tarea: {
+        Args: { p_asignacion_id: string }
+        Returns: string
+      }
       es_lider_proyecto: { Args: { p_proyecto_id: string }; Returns: boolean }
       es_miembro_proyecto: { Args: { p_proyecto_id: string }; Returns: boolean }
+      eliminar_miembro_proyecto: {
+        Args: { p_miembro_id: string }
+        Returns: string
+      }
+      invitar_usuario_proyecto: {
+        Args: { p_correo: string; p_proyecto_id: string }
+        Returns: string
+      }
+      obtener_invitaciones_pendientes: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          invitacion_fecha: string
+          invitacion_id: string
+          proyecto_id: string
+          proyecto_nombre: string
+        }[]
+      }
+      obtener_asignaciones_proyecto: {
+        Args: { p_proyecto_id: string }
+        Returns: {
+          asignacion_id: string
+          miembro_proyecto_id: string
+          tarea_id: string
+          usuario_correo: string
+          usuario_id: string
+          usuario_nombre: string
+        }[]
+      }
+      obtener_miembros_proyecto: {
+        Args: { p_proyecto_id: string }
+        Returns: {
+          miembro_fecha_ingreso: string
+          miembro_permisos: string
+          miembro_proyecto_id: string
+          miembro_rol: string
+          usuario_correo: string
+          usuario_id: string
+          usuario_nombre: string
+        }[]
+      }
       puede_eliminar_proyecto: {
         Args: { p_proyecto_id: string }
         Returns: boolean
+      }
+      responder_invitacion: {
+        Args: { p_invitacion_id: string; p_respuesta: string }
+        Returns: string
       }
     }
     Enums: {
