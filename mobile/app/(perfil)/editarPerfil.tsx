@@ -1,9 +1,10 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert, ActivityIndicator, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '../../lib/supabase';
+import { AppColors } from '../../constants/theme';
 
 export default function EditarPerfilScreen() {
   const [userId, setUserId] = useState<string | null>(null);
@@ -95,8 +96,8 @@ export default function EditarPerfilScreen() {
 
   if (cargando) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color="#166534" />
+      <View style={styles.centeredContainer}>
+        <ActivityIndicator size="large" color={AppColors.brand} />
       </View>
     );
   }
@@ -111,7 +112,7 @@ export default function EditarPerfilScreen() {
           onPress={() => router.replace('/perfil')}
           hitSlop={10}
         >
-          <Ionicons name="arrow-back" size={26} color="#166534" />
+          <Ionicons name="arrow-back" size={24} color={AppColors.text} />
         </TouchableOpacity>
 
         <Text style={styles.title}>Editar Perfil</Text>
@@ -121,7 +122,7 @@ export default function EditarPerfilScreen() {
           <TouchableOpacity onPress={seleccionarFoto} activeOpacity={0.8} style={styles.avatarContainer}>
             <Image source={{ uri: fotoPerfil }} style={styles.avatar} />
             <View style={styles.cameraIconBadge}>
-              <Ionicons name="camera" size={18} color="white" />
+              <Ionicons name="camera" size={18} color={AppColors.surface} />
             </View>
           </TouchableOpacity>
           <TouchableOpacity onPress={seleccionarFoto} style={styles.changePhotoButton}>
@@ -136,6 +137,7 @@ export default function EditarPerfilScreen() {
           value={nombre}
           onChangeText={setNombre}
           placeholder="Tu nombre"
+          placeholderTextColor={AppColors.textMuted}
         />
 
         {/* BIOGRAFÍA */}
@@ -145,6 +147,7 @@ export default function EditarPerfilScreen() {
           value={biografia}
           onChangeText={setBiografia}
           placeholder="Escribe algo sobre ti..."
+          placeholderTextColor={AppColors.textMuted}
           multiline
           numberOfLines={4}
         />
@@ -156,7 +159,7 @@ export default function EditarPerfilScreen() {
           disabled={guardando}
         >
           {guardando ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={AppColors.surface} />
           ) : (
             <Text style={styles.saveButtonText}>Guardar Cambios</Text>
           )}
@@ -168,23 +171,27 @@ export default function EditarPerfilScreen() {
 }
 
 const styles = StyleSheet.create({
+  centeredContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: AppColors.background,
+  },
   container: {
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f7fa',
+    backgroundColor: AppColors.background,
     paddingVertical: 30,
   },
   card: {
-    backgroundColor: 'white',
-    padding: 25,
-    borderRadius: 20,
-    width: '85%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 5,
+    backgroundColor: AppColors.surface,
+    padding: 24,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: AppColors.border,
+    width: '90%',
+    maxWidth: 520,
     position: 'relative',
   },
   backButton: {
@@ -192,78 +199,78 @@ const styles = StyleSheet.create({
     top: 15,
     left: 15,
     zIndex: 999,
-    elevation: 10,
-    padding: 10,
+    padding: 8,
   },
   title: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#166534',
+    fontSize: 20,
+    fontWeight: '700',
+    color: AppColors.text,
     textAlign: 'center',
     marginTop: 10,
-    marginBottom: 15,
+    marginBottom: 20,
   },
   avatarSection: {
     alignItems: 'center',
-    marginBottom: 15,
+    marginBottom: 20,
   },
   avatarContainer: {
     position: 'relative',
   },
   avatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: 112,
+    height: 112,
+    borderRadius: 56,
     borderWidth: 3,
-    borderColor: '#166534',
+    borderColor: AppColors.brand,
   },
   cameraIconBadge: {
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: '#166534',
+    backgroundColor: AppColors.brand,
     padding: 6,
     borderRadius: 20,
     borderWidth: 2,
-    borderColor: 'white',
+    borderColor: AppColors.surface,
   },
   changePhotoButton: {
-    marginTop: 8,
+    marginTop: 10,
   },
   changePhotoText: {
-    color: '#166534',
-    fontWeight: 'bold',
+    color: AppColors.brand,
+    fontWeight: '700',
     fontSize: 14,
   },
   label: {
     fontSize: 14,
-    fontWeight: 'bold',
-    color: '#333',
+    fontWeight: '700',
+    color: AppColors.text,
     marginBottom: 6,
-    marginTop: 10,
+    marginTop: 12,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: AppColors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 14,
-    backgroundColor: '#fff',
+    backgroundColor: AppColors.surface,
+    color: AppColors.text,
   },
   textArea: {
     height: 90,
     textAlignVertical: 'top',
   },
   saveButton: {
-    backgroundColor: '#166534',
+    backgroundColor: AppColors.brand,
     paddingVertical: 14,
-    borderRadius: 10,
+    borderRadius: 8,
     marginTop: 25,
     alignItems: 'center',
   },
   saveButtonText: {
-    color: 'white',
-    fontWeight: 'bold',
+    color: AppColors.surface,
+    fontWeight: '700',
     fontSize: 16,
   },
-}); 
+});
