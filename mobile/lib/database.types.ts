@@ -580,20 +580,30 @@ export type Database = {
       tareaarchivo: {
         Row: {
           id: string
+          tarea_archivo_actividad_id: string | null
           tarea_archivo_archivo_id: string
           tarea_archivo_tarea_id: string
         }
         Insert: {
           id?: string
+          tarea_archivo_actividad_id?: string | null
           tarea_archivo_archivo_id: string
           tarea_archivo_tarea_id: string
         }
         Update: {
           id?: string
+          tarea_archivo_actividad_id?: string | null
           tarea_archivo_archivo_id?: string
           tarea_archivo_tarea_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tareaarchivo_actividad_id_fkey"
+            columns: ["tarea_archivo_actividad_id"]
+            isOneToOne: false
+            referencedRelation: "actividad"
+            referencedColumns: ["actividad_id"]
+          },
           {
             foreignKeyName: "tareaarchivo_archivo_id_fkey"
             columns: ["tarea_archivo_archivo_id"]

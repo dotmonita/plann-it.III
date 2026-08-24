@@ -17,6 +17,7 @@ import type { AppColorsShape } from '../../../constants/theme'
 import { TareaModal } from './CrearTareaModal'
 import { AsignarMiembrosModal } from './AsignarMiembrosModal'
 import { CrearListaModal } from './CrearListaModal'
+import { ReportarAvanceModal } from '../../actividad/components/ReportarAvanceModal'
 import { useEliminarRecursosProyecto } from '../hooks/useEliminarRecursosProyecto'
 import { reordenarTareas } from '../services/proyecto.service'
 
@@ -50,6 +51,7 @@ type TareaItemProps = {
   isActive: boolean
   onOpen: () => void
   onAssign: () => void
+  onReportarAvance: () => void
   onDelete: () => void
   onDrag: () => void
 }
@@ -63,6 +65,7 @@ function TareaItem({
   isActive,
   onOpen,
   onAssign,
+  onReportarAvance,
   onDelete,
   onDrag,
 }: TareaItemProps) {
@@ -160,23 +163,40 @@ function TareaItem({
             </>
           )}
         </View>
-        {esLider ? (
+        <View style={styles.tareaAcciones}>
           <Pressable
-            accessibilityLabel={`Asignar responsables a ${tarea.tarea_nombre}`}
+            accessibilityLabel={`Reportar avance de ${tarea.tarea_nombre}`}
             accessibilityRole="button"
             hitSlop={6}
             onPress={(event) => {
               event.stopPropagation()
-              onAssign()
+              onReportarAvance()
             }}
             style={({ pressed }) => [
               styles.assignButton,
               pressed && styles.assignButtonPressed,
             ]}
           >
-            <Ionicons name="people-outline" size={17} color={colors.brandDark} />
+            <Ionicons name="chatbox-ellipses-outline" size={17} color={colors.brandDark} />
           </Pressable>
-        ) : null}
+          {esLider ? (
+            <Pressable
+              accessibilityLabel={`Asignar responsables a ${tarea.tarea_nombre}`}
+              accessibilityRole="button"
+              hitSlop={6}
+              onPress={(event) => {
+                event.stopPropagation()
+                onAssign()
+              }}
+              style={({ pressed }) => [
+                styles.assignButton,
+                pressed && styles.assignButtonPressed,
+              ]}
+            >
+              <Ionicons name="people-outline" size={17} color={colors.brandDark} />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
     </Pressable>
   )
@@ -196,6 +216,7 @@ export function ListaProyecto({
   const [creandoTarea, setCreandoTarea] = useState(false)
   const [tareaEditando, setTareaEditando] = useState<Tarea | null>(null)
   const [tareaAsignando, setTareaAsignando] = useState<Tarea | null>(null)
+  const [tareaReportando, setTareaReportando] = useState<Tarea | null>(null)
   const [editandoLista, setEditandoLista] = useState(false)
   const [tareas, setTareas] = useState(lista.tareas)
   const {
@@ -378,6 +399,7 @@ export function ListaProyecto({
               isActive={isActive}
               onOpen={() => setTareaEditando(tarea)}
               onAssign={() => setTareaAsignando(tarea)}
+              onReportarAvance={() => setTareaReportando(tarea)}
               onDelete={() => confirmarEliminacionTarea(tarea)}
               onDrag={drag}
             />
@@ -402,6 +424,10 @@ export function ListaProyecto({
         tarea={tareaAsignando}
         onClose={() => setTareaAsignando(null)}
         onChanged={onChanged}
+      />
+      <ReportarAvanceModal
+        tarea={tareaReportando}
+        onClose={() => setTareaReportando(null)}
       />
       <CrearListaModal
         visible={editandoLista}
@@ -586,6 +612,10 @@ function createStyles(colors: AppColorsShape) {
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
+  },
+  tareaAcciones: {
+    flexDirection: 'row',
+    gap: 6,
   },
   assignees: {
     minWidth: 0,
