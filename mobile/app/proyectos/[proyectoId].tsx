@@ -335,6 +335,18 @@ export default function DetalleProyectoScreen() {
 
           <Pressable
             accessibilityRole="button"
+            onPress={() => router.push(`/proyectos/${proyecto.proyecto_id}/metricas`)}
+            style={({ pressed }) => [
+              styles.metricasButton,
+              pressed && styles.metricasButtonPressed,
+            ]}
+          >
+            <Ionicons name="stats-chart" size={20} color={colors.brand} />
+            <Text style={styles.metricasButtonText}>Ver métricas de participación</Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
             onPress={() => router.push(`/proyectos/${proyecto.proyecto_id}/analisis`)}
             style={{ width: '100%' }}
           >
@@ -597,6 +609,27 @@ function createStyles(colors: AppColorsShape) {
   },
   ganttButtonText: {
     color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  metricasButton: {
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 8,
+    borderRadius: 8,
+    paddingHorizontal: 20,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.brand,
+  },
+  metricasButtonPressed: {
+    backgroundColor: colors.brandSoft,
+  },
+  metricasButtonText: {
+    color: colors.brand,
     fontSize: 16,
     fontWeight: '700',
   },
