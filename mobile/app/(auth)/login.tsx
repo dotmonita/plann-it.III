@@ -1,7 +1,10 @@
 import { useState } from 'react'
 import {
   Alert,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -9,9 +12,13 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Link } from 'expo-router'
+import { useAppColors } from '../../hooks/use-app-colors'
+import type { AppColorsShape } from '../../constants/theme'
 import { supabase } from '../../lib/supabase'
 
 export default function LoginScreen() {
+  const colors = useAppColors()
+  const styles = createStyles(colors)
   const [correo, setCorreo] = useState('')
   const [password, setPassword] = useState('')
   const [cargando, setCargando] = useState(false)
@@ -66,90 +73,150 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.form}>
-        <Text style={styles.title}>Plann-It</Text>
-        <Text style={styles.subtitle}>Iniciar sesión</Text>
-
-        <TextInput
-          style={styles.input}
-          placeholder="Correo"
-          value={correo}
-          onChangeText={setCorreo}
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-
-        <TextInput
-          style={styles.input}
-          placeholder="Contraseña"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-        />
-
-        <Pressable
-          style={styles.button}
-          onPress={iniciarSesion}
-          disabled={cargando}
+      <KeyboardAvoidingView
+        style={styles.keyboardView}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <ScrollView
+          automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
+          contentContainerStyle={styles.scrollContent}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.buttonText}>
-            {cargando ? 'Ingresando...' : 'Ingresar'}
-          </Text>
-        </Pressable>
+          <View style={styles.form}>
+            <Text style={styles.title}>Plann-It</Text>
+            <Text style={styles.subtitle}>Iniciar sesión</Text>
 
-        <Link href="/(auth)/register" style={styles.link}>
-          Crear una cuenta
-        </Link>
-      </View>
+            <View style={styles.field}>
+              <Text style={styles.label}>Correo electrónico</Text>
+              <TextInput
+                accessibilityLabel="Correo electrónico"
+                style={styles.input}
+                placeholder="nombre@correo.com"
+                placeholderTextColor="#8A918B"
+                value={correo}
+                onChangeText={setCorreo}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+              />
+            </View>
+
+            <View style={styles.field}>
+              <Text style={styles.label}>Contraseña</Text>
+              <TextInput
+                accessibilityLabel="Contraseña"
+                style={styles.input}
+                placeholder="Ingresa tu contraseña"
+                placeholderTextColor="#8A918B"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="current-password"
+                textContentType="password"
+              />
+            </View>
+
+            <Pressable
+              style={styles.button}
+              onPress={iniciarSesion}
+              disabled={cargando}
+            >
+              <Text style={styles.buttonText}>
+                {cargando ? 'Ingresando...' : 'Ingresar'}
+              </Text>
+            </Pressable>
+
+            <Link href="/(auth)/register" style={styles.link}>
+              Crear una cuenta
+            </Link>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 24,
-  },
+function createStyles(colors: AppColorsShape) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
 
-  form: {
-    gap: 16,
-  },
+    keyboardView: {
+      flex: 1,
+    },
 
-  title: {
-    fontSize: 36,
-    fontWeight: 'bold',
-    textAlign: 'center',
-  },
+    scrollContent: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      padding: 24,
+    },
 
-  subtitle: {
-    fontSize: 22,
-    textAlign: 'center',
-    marginBottom: 16,
-  },
+    form: {
+      width: '100%',
+      maxWidth: 520,
+      alignSelf: 'center',
+      gap: 16,
+    },
 
-  input: {
-    borderWidth: 1,
-    borderColor: '#aaa',
-    borderRadius: 8,
-    padding: 14,
-    fontSize: 16,
-  },
+    title: {
+      color: colors.brand,
+      fontSize: 36,
+      fontWeight: 'bold',
+      textAlign: 'center',
+    },
 
-  button: {
-    backgroundColor: '#111',
-    padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-  },
+    subtitle: {
+      color: colors.text,
+      fontSize: 22,
+      textAlign: 'center',
+      marginBottom: 16,
+    },
 
-  buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
+    field: {
+      gap: 7,
+    },
 
-  link: {
-    textAlign: 'center',
-    marginTop: 12,
-  },
-})
+    label: {
+      color: colors.brandDark,
+      fontSize: 14,
+      fontWeight: '600',
+    },
+
+    input: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      padding: 14,
+      color: colors.text,
+      backgroundColor: colors.surface,
+      fontSize: 16,
+    },
+
+    button: {
+      backgroundColor: colors.accent,
+      padding: 16,
+      borderRadius: 8,
+      alignItems: 'center',
+    },
+
+    buttonText: {
+      color: '#fff',
+      fontWeight: 'bold',
+    },
+
+    link: {
+      color: colors.brand,
+      fontWeight: '700',
+      textAlign: 'center',
+      marginTop: 12,
+    },
+  })
+}

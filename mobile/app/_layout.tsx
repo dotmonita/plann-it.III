@@ -1,18 +1,24 @@
+import type {
+  AuthChangeEvent,
+  Session,
+} from '@supabase/supabase-js'
+import { Stack } from 'expo-router'
 import { useEffect, useState } from 'react'
 import {
   ActivityIndicator,
   StyleSheet,
   View,
 } from 'react-native'
-import { Stack } from 'expo-router'
-import type {
-  AuthChangeEvent,
-  Session,
-} from '@supabase/supabase-js'
-
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import { ChatGlobal } from '../features/chat/components/ChatGlobal'
+import { ChatProvider } from '../features/chat/context/ChatContext'
 import { supabase } from '../lib/supabase'
+import { useAppColors } from '../hooks/use-app-colors'
+import type { AppColorsShape } from '../constants/theme'
 
 export default function RootLayout() {
+  const colors = useAppColors()
+  const styles = createStyles(colors)
   const [session, setSession] = useState<Session | null>(null)
   const [cargando, setCargando] = useState(true)
 
@@ -20,18 +26,15 @@ export default function RootLayout() {
     async function cargarSesion() {
       const { data, error } =
         await supabase.auth.getSession()
-
       if (error) {
         console.error(
-          'Error recuperando sesión:',
+          'Error recuperando sesi n:',
           error.message
         )
       }
-
       setSession(data.session)
       setCargando(false)
     }
-
     cargarSesion()
 
     const {
@@ -52,29 +55,82 @@ export default function RootLayout() {
 
   if (cargando) {
     return (
-      <View style={styles.loading}>
-        <ActivityIndicator size="large" />
-      </View>
+      <GestureHandlerRootView style={styles.container}>
+        <View style={styles.loading}>
+          <ActivityIndicator size="large" />
+        </View>
+      </GestureHandlerRootView>
     )
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+    <GestureHandlerRootView style={styles.container}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          headerStyle: { backgroundColor: colors.surface },
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontWeight: '700' },
+        }}
+      >
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
 
-      <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-    </Stack>
+        <Stack.Protected guard={!!session}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(perfil)" />
+          <Stack.Screen
+            name="proyectos/crear"
+            options={{
+              headerShown: true,
+              title: 'Nuevo proyecto',
+              headerBackTitle: 'Proyectos',
+            }}
+          />
+          <Stack.Screen
+            name="proyectos/[proyectoId]"
+            options={{
+              headerShown: true,
+              title: 'Detalle del proyecto',
+              headerBackTitle: 'Proyectos',
+            }}
+          />
+          <Stack.Screen
+            name="proyectos/[proyectoId]/analisis"
+            options={{
+              headerShown: false,
+            }}
+          />
+          <Stack.Screen
+            name="proyectos/[proyectoId]/tableros/[tableroId]"
+            options={{
+              headerShown: true,
+              title: 'Tablero',
+              headerBackTitle: 'Proyecto',
+            }}
+          />
+        </Stack.Protected>
+      </Stack>
+
+      {!!session && (
+        <ChatProvider>
+          <ChatGlobal />
+        </ChatProvider>
+      )}
+    </GestureHandlerRootView>
   )
 }
 
-const styles = StyleSheet.create({
-  loading: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-})
+function createStyles(colors: AppColorsShape) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+    },
+    loading: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+  })
+}
